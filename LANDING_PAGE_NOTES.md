@@ -1,3 +1,19 @@
+# Landing Page Notes — Active Recovery Companion v3
+
+## v3 · Soft Beige Harmony (2026-07-03)
+
+v2's dark/risk-radar aesthetic was too intense for a healing app. v3 replaces it with a warm beige visual system that feels premium and soulful — not generic SaaS wellness.
+
+**Color system:** Warm cream/sand body (`#faf6f0` → `#f5ede0`), gentle gold accent (`#b8843a`), muted sage (`#6b8f71`), soft clay (`#b87060`), warm taupe text (`#7a6248` for muted copy). All dark panels and neon purple removed.
+
+**Typography:** h1 letter-spacing moved from `-.075em` to `-.01em`; h2 from `-.06em` to `+.02em`. Calmer line-height throughout (`1.62` body, `1.08` h2). Section titles now breathe instead of compress.
+
+**Cards & surfaces:** All panels are translucent warm-beige with `rgba(180,150,110,…)` borders and honey-tinted shadows. The radar panel becomes a soft cream card. The phone shell changed from near-black to warm sand (`#ddd3c4`).
+
+**What did not change:** All copy, CTAs, mailto links, product differentiation, trust language, FAQ, and claim guardrails are identical to v2. The strategic thesis is preserved; only the visual register changed.
+
+---
+
 # Landing Page Notes — Active Recovery Companion v2
 
 ## Why v2 changed

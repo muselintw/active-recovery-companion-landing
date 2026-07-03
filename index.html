@@ -1,923 +1,339 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Active Recovery Companion — Daily support for lasting change</title>
-<meta name="description" content="A daily active recovery companion for people working to quit or reduce problematic porn use. Not a blocker. Not a streak app. Something that actually helps.">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Active Recovery Companion — Before the urge becomes a decision</title>
+<meta name="description" content="A private beta for a daily active recovery companion that prepares you before high-risk moments, supports you during urges, and helps you review slips without shame." />
 <style>
-  /* ---- reset & tokens ---- */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
   :root {
-    --ink:      #1a1a2e;
-    --ink-soft: #4a4a6a;
-    --ink-mute: #8888a8;
-    --canvas:   #f8f7f4;
-    --surface:  #ffffff;
-    --border:   #e8e6f0;
-    --accent:   #5c6bc0;
-    --accent-h: #3f51b5;
-    --accent-s: #e8eaf6;
-    --green:    #43a047;
-    --green-s:  #e8f5e9;
-    --amber:    #ef6c00;
-    --amber-s:  #fff3e0;
-    --r8:  8px;
-    --r12: 12px;
-    --r16: 16px;
-    --r24: 24px;
-    --r32: 32px;
-    --shadow-sm: 0 1px 4px rgba(26,26,46,.06);
-    --shadow-md: 0 4px 20px rgba(26,26,46,.10);
-    --shadow-lg: 0 12px 40px rgba(26,26,46,.14);
-    --font: 'Georgia', 'Times New Roman', serif;
-    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    --mono: 'SF Mono', 'Fira Code', monospace;
-    --max: 720px;
+    --bg: #07070b;
+    --bg2: #0e0e16;
+    --panel: rgba(255,255,255,.055);
+    --panel2: rgba(255,255,255,.085);
+    --line: rgba(255,255,255,.12);
+    --line2: rgba(255,255,255,.22);
+    --text: #f7f4ec;
+    --muted: #a8a5b8;
+    --subtle: #6f6c7f;
+    --violet: #8b5cf6;
+    --violet2: #c4b5fd;
+    --amber: #f59e0b;
+    --cyan: #22d3ee;
+    --rose: #fb7185;
+    --green: #34d399;
+    --shadow: 0 28px 90px rgba(0,0,0,.45);
+    --radius: 28px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; background: var(--bg); }
   body {
+    min-height: 100vh;
     font-family: var(--sans);
-    background: var(--canvas);
-    color: var(--ink);
-    line-height: 1.65;
-    font-size: 16px;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 15% 5%, rgba(139,92,246,.38), transparent 34rem),
+      radial-gradient(circle at 88% 12%, rgba(245,158,11,.18), transparent 28rem),
+      radial-gradient(circle at 60% 90%, rgba(34,211,238,.13), transparent 30rem),
+      linear-gradient(180deg, #050507 0%, #090911 48%, #07070b 100%);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-
-  /* ---- typography ---- */
-  h1,h2,h3,h4 { font-family: var(--font); font-weight: normal; line-height: 1.25; }
-  h1 { font-size: clamp(2rem, 5vw, 3rem); }
-  h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); margin-bottom: .5rem; }
-  h3 { font-size: 1.2rem; margin-bottom: .4rem; }
-  p  { color: var(--ink-soft); }
-  a  { color: var(--accent); }
-
-  /* ---- layout helpers ---- */
-  .container { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
-  .section   { padding: 72px 0; }
-  .section-sm { padding: 48px 0; }
-  .divider   { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
-  .label {
-    display: inline-block;
-    font-size: .75rem;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    font-family: var(--sans);
-    font-weight: 600;
-    margin-bottom: 12px;
+  a { color: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  a:focus-visible, button:focus-visible { outline: 3px solid rgba(196,181,253,.85); outline-offset: 4px; }
+  .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(22px);
+    background: rgba(7,7,11,.72);
+    border-bottom: 1px solid rgba(255,255,255,.08);
   }
-  .center { text-align: center; }
-
-  /* ---- nav ---- */
-  nav {
-    position: sticky; top: 0; z-index: 100;
-    background: rgba(248,247,244,.92);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 20px;
+  .nav-inner { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 720; letter-spacing: -.02em; text-decoration: none; }
+  .mark { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, var(--violet), var(--amber)); box-shadow: 0 0 32px rgba(139,92,246,.55); }
+  .mark::before { content: ""; width: 13px; height: 13px; border: 2px solid white; border-radius: 50%; border-top-color: transparent; transform: rotate(-35deg); }
+  .nav-links { display: flex; align-items: center; gap: 22px; color: var(--muted); font-size: 14px; }
+  .nav-links a { text-decoration: none; }
+  .nav-links a:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 999px; text-decoration: none; font-weight: 700; letter-spacing: -.01em; border: 1px solid transparent; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { color: #090911; background: linear-gradient(135deg, #fff7d6, #f59e0b 55%, #fb7185); box-shadow: 0 18px 42px rgba(245,158,11,.25); }
+  .btn-secondary { color: var(--text); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); }
+  .hero { padding: 86px 0 48px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(360px, .96fr); gap: 54px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; color: var(--violet2); background: rgba(139,92,246,.10); font: 700 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+  .pulse { width: 8px; height: 8px; border-radius: 999px; background: var(--green); box-shadow: 0 0 0 6px rgba(52,211,153,.13); }
+  h1 { margin-top: 24px; font-size: clamp(48px, 8vw, 92px); line-height: .9; letter-spacing: -.075em; max-width: 920px; }
+  .gradient-text { background: linear-gradient(110deg, #fff 12%, #c4b5fd 45%, #fbbf24 83%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-copy { margin-top: 24px; max-width: 650px; color: #c9c5d8; font-size: clamp(18px, 2vw, 22px); line-height: 1.55; }
+  .hero-copy strong { color: var(--text); font-weight: 800; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  .trust-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; color: var(--muted); font-size: 13px; }
+  .trust-strip span { padding: 8px 10px; border-radius: 999px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); }
+  .hero-panel { position: relative; border-radius: 34px; padding: 18px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.035)); border: 1px solid rgba(255,255,255,.16); box-shadow: var(--shadow); }
+  .radar { min-height: 580px; border-radius: 26px; padding: 24px; background: radial-gradient(circle at 50% 34%, rgba(139,92,246,.25), transparent 34%), linear-gradient(180deg, rgba(14,14,22,.98), rgba(8,8,13,.98)); border: 1px solid rgba(255,255,255,.11); overflow: hidden; position: relative; }
+  .radar::before { content:""; position:absolute; inset: 74px 34px auto; height: 330px; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); box-shadow: inset 0 0 0 64px rgba(255,255,255,.015), inset 0 0 0 128px rgba(255,255,255,.012), inset 0 0 0 192px rgba(255,255,255,.01); }
+  .radar-head { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+  .tiny { font: 700 11px/1.3 var(--mono); color: var(--subtle); text-transform: uppercase; letter-spacing: .1em; }
+  .risk { margin-top: 8px; font-size: 34px; font-weight: 820; letter-spacing: -.05em; }
+  .risk span { color: var(--amber); }
+  .badge { display: inline-flex; padding: 8px 10px; border-radius: 999px; background: rgba(245,158,11,.12); color: #fcd34d; border: 1px solid rgba(245,158,11,.24); font: 800 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .orbit { position: relative; z-index: 1; height: 320px; margin-top: 34px; }
+  .node { position: absolute; width: 148px; padding: 14px; border-radius: 20px; background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 18px 50px rgba(0,0,0,.26); }
+  .node b { display: block; font-size: 14px; margin-top: 6px; letter-spacing: -.02em; }
+  .node small { color: var(--muted); font-size: 12px; }
+  .node .dot { width: 11px; height: 11px; border-radius: 99px; background: var(--violet2); box-shadow: 0 0 18px currentColor; }
+  .node.n1 { left: 2%; top: 18px; }
+  .node.n2 { right: 1%; top: 46px; }
+  .node.n3 { left: 27%; bottom: 18px; width: 188px; background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.24); }
+  .connector { position:absolute; z-index:0; left: 17%; right: 17%; top: 47%; height: 2px; background: linear-gradient(90deg, transparent, rgba(196,181,253,.6), rgba(245,158,11,.75), transparent); transform: rotate(12deg); filter: blur(.2px); }
+  .plan-card { position: relative; z-index: 1; margin-top: 6px; padding: 18px; border-radius: 22px; background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.14); }
+  .plan-card p { margin-top: 10px; color: var(--text); font-weight: 650; letter-spacing: -.02em; }
+  .plan-card em { color: var(--violet2); font-style: normal; }
+  .section { padding: 88px 0; }
+  .section-head { display: grid; grid-template-columns: minmax(0, .85fr) minmax(280px, .55fr); gap: 42px; align-items: end; margin-bottom: 34px; }
+  h2 { font-size: clamp(36px, 5vw, 64px); line-height: .96; letter-spacing: -.06em; }
+  .lead { color: var(--muted); font-size: 18px; max-width: 560px; }
+  .contrast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius); overflow: hidden; background: rgba(255,255,255,.04); }
+  .contrast-col { padding: 28px; }
+  .contrast-col:first-child { background: rgba(255,255,255,.025); border-right: 1px solid rgba(255,255,255,.10); }
+  .contrast h3 { font-size: 24px; letter-spacing: -.04em; margin-bottom: 20px; }
+  .list { display: grid; gap: 14px; }
+  .row { display: grid; grid-template-columns: 24px 1fr; gap: 12px; color: var(--muted); }
+  .row b { color: var(--text); }
+  .x { color: var(--rose); font-weight: 900; }
+  .check { color: var(--green); font-weight: 900; }
+  .loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .loop-card { min-height: 240px; padding: 22px; border-radius: 26px; background: rgba(255,255,255,.052); border: 1px solid rgba(255,255,255,.11); position: relative; overflow: hidden; }
+  .loop-card::after { content:""; position:absolute; inset: auto -40px -60px auto; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(139,92,246,.25), transparent 65%); }
+  .loop-card strong { display: block; margin-top: 24px; font-size: 23px; letter-spacing: -.04em; }
+  .loop-card p { margin-top: 12px; color: var(--muted); }
+  .num { font: 800 12px var(--mono); color: var(--violet2); letter-spacing: .08em; }
+  .demo { display: grid; grid-template-columns: .9fr 1.1fr; gap: 30px; align-items: center; }
+  .phone { width: min(360px, 100%); margin: 0 auto; border-radius: 46px; padding: 14px; background: #11111a; border: 1px solid rgba(255,255,255,.18); box-shadow: var(--shadow); }
+  .screen { min-height: 650px; border-radius: 34px; padding: 24px; background: linear-gradient(180deg, #f8f4ea, #ebe4d8); color: #17131e; overflow: hidden; }
+  .phone-top { display:flex; justify-content:space-between; align-items:center; font: 800 12px var(--mono); color:#5b5265; }
+  .mobile-card { margin-top: 22px; padding: 18px; border-radius: 22px; background: rgba(255,255,255,.72); border: 1px solid rgba(23,19,30,.10); box-shadow: 0 12px 34px rgba(23,19,30,.10); }
+  .mobile-card.dark { color: white; background: #17131e; }
+  .mobile-card h4 { font-size: 22px; line-height:1.05; letter-spacing: -.05em; }
+  .mobile-card p { margin-top: 8px; color: rgba(23,19,30,.68); }
+  .mobile-card.dark p { color: rgba(255,255,255,.68); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .chip { padding: 8px 10px; border-radius:999px; background:#efe8db; color:#30263d; font-size:12px; font-weight:800; }
+  .rescue-btn { margin-top: 18px; display:block; width:100%; padding:16px; border-radius:18px; background:linear-gradient(135deg,#8b5cf6,#f59e0b); color:white; text-align:center; font-weight:900; text-decoration:none; }
+  .demo-copy { display:grid; gap: 18px; }
+  .demo-point { padding: 20px; border-radius: 24px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.11); }
+  .demo-point h3 { font-size: 24px; letter-spacing: -.04em; }
+  .demo-point p { margin-top: 8px; color: var(--muted); }
+  .principles { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .principle { padding: 22px; border-radius: 24px; background: rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.10); }
+  .principle b { display:block; margin-bottom:8px; font-size: 17px; letter-spacing:-.02em; }
+  .principle p { color: var(--muted); }
+  .beta { border-radius: 34px; padding: 34px; background: linear-gradient(135deg, rgba(139,92,246,.22), rgba(245,158,11,.12)), rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); display:grid; grid-template-columns: 1fr .8fr; gap: 28px; align-items:center; }
+  .phase { padding: 18px; border-radius: 22px; background: rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.10); margin-top:12px; }
+  .phase b { color: var(--text); }
+  .faq { display:grid; gap:10px; }
+  details { border:1px solid rgba(255,255,255,.11); border-radius:20px; background:rgba(255,255,255,.045); overflow:hidden; }
+  summary { cursor:pointer; list-style:none; padding:20px 22px; font-weight:800; display:flex; justify-content:space-between; gap:20px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--violet2); font-size:22px; line-height:1; }
+  details[open] summary::after { content:"–"; }
+  details p { padding: 0 22px 20px; color: var(--muted); }
+  footer { padding: 48px 0; color: var(--subtle); border-top:1px solid rgba(255,255,255,.08); }
+  footer .wrap { display:grid; grid-template-columns: 1fr auto; gap:28px; align-items:start; }
+  @media (max-width: 940px) {
+    .hero-grid, .section-head, .demo, .beta, footer .wrap { grid-template-columns: 1fr; }
+    .hero { padding-top: 54px; }
+    .loop, .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-links a:not(.btn) { display:none; }
   }
-  .nav-inner {
-    max-width: var(--max);
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+  @media (max-width: 640px) {
+    .wrap { width: min(100% - 28px, 1160px); }
+    .nav-inner { height: 64px; }
+    .brand span:last-child { display:none; }
+    h1 { font-size: 50px; }
+    .hero-panel { padding: 10px; border-radius: 26px; }
+    .radar { min-height: 520px; padding:18px; }
+    .node { width: 132px; padding: 12px; }
+    .node.n3 { left: 12%; width: 170px; }
+    .contrast, .loop, .principles { grid-template-columns: 1fr; }
+    .contrast-col:first-child { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.10); }
+    .section { padding: 64px 0; }
+    .screen { min-height: 590px; padding: 18px; }
+    .hero-actions .btn { width:100%; }
   }
-  .nav-logo {
-    font-family: var(--font);
-    font-size: 1.1rem;
-    color: var(--ink);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .nav-logo span { color: var(--accent); }
-  .nav-cta {
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: var(--r8);
-    padding: 9px 18px;
-    font-size: .875rem;
-    font-weight: 600;
-    font-family: var(--sans);
-    cursor: pointer;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background .15s;
-  }
-  .nav-cta:hover { background: var(--accent-h); }
-
-  /* ---- hero ---- */
-  #hero {
-    padding: 88px 0 72px;
-    background: linear-gradient(160deg, #f0f0fa 0%, var(--canvas) 60%);
-  }
-  #hero .container { max-width: 640px; }
-  #hero p.lead {
-    font-size: 1.15rem;
-    color: var(--ink-soft);
-    margin: 20px 0 36px;
-    max-width: 540px;
-  }
-  .cta-group { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .btn-primary {
-    display: inline-block;
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: var(--r8);
-    padding: 14px 28px;
-    font-size: 1rem;
-    font-weight: 600;
-    font-family: var(--sans);
-    cursor: pointer;
-    text-decoration: none;
-    transition: background .15s, box-shadow .15s;
-    box-shadow: 0 2px 12px rgba(92,107,192,.3);
-  }
-  .btn-primary:hover { background: var(--accent-h); box-shadow: 0 4px 20px rgba(92,107,192,.4); }
-  .btn-ghost {
-    display: inline-block;
-    background: transparent;
-    color: var(--accent);
-    border: 1.5px solid var(--accent);
-    border-radius: var(--r8);
-    padding: 13px 24px;
-    font-size: 1rem;
-    font-weight: 600;
-    font-family: var(--sans);
-    cursor: pointer;
-    text-decoration: none;
-    transition: background .15s;
-  }
-  .btn-ghost:hover { background: var(--accent-s); }
-  .hero-note {
-    margin-top: 20px;
-    font-size: .8rem;
-    color: var(--ink-mute);
-  }
-
-  /* ---- problem section ---- */
-  #problem { background: var(--surface); }
-  .problem-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-    margin-top: 36px;
-  }
-  .problem-card {
-    background: var(--canvas);
-    border: 1px solid var(--border);
-    border-radius: var(--r12);
-    padding: 24px;
-  }
-  .problem-card .icon { font-size: 1.5rem; margin-bottom: 10px; }
-  .problem-card h3 { font-family: var(--sans); font-size: .95rem; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
-  .problem-card p { font-size: .875rem; }
-
-  /* ---- how it works ---- */
-  #how-it-works { background: var(--canvas); }
-  .loop-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin-top: 40px;
-    position: relative;
-  }
-  .loop-steps::before {
-    content: '';
-    position: absolute;
-    left: 23px;
-    top: 48px;
-    bottom: 48px;
-    width: 2px;
-    background: var(--border);
-  }
-  .loop-step {
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    padding: 20px 0;
-    position: relative;
-  }
-  .step-num {
-    flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--accent-s);
-    border: 2px solid var(--accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font);
-    font-size: 1.1rem;
-    color: var(--accent);
-    position: relative;
-    z-index: 1;
-  }
-  .step-body h3 { font-family: var(--sans); font-weight: 700; color: var(--ink); margin-bottom: 4px; }
-  .step-body .step-tag {
-    display: inline-block;
-    font-size: .7rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    background: var(--accent-s);
-    color: var(--accent);
-    border-radius: 4px;
-    padding: 2px 7px;
-    margin-bottom: 6px;
-    font-weight: 600;
-  }
-  .step-body p { font-size: .9rem; }
-
-  /* ---- mockup ---- */
-  #mockup { background: var(--surface); overflow: hidden; }
-  .mockup-scroll-wrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 16px;
-    margin-top: 40px;
-  }
-  .mockup-row {
-    display: flex;
-    gap: 20px;
-    width: max-content;
-    padding: 0 20px;
-  }
-  .phone-frame {
-    width: 220px;
-    flex-shrink: 0;
-    background: var(--ink);
-    border-radius: 28px;
-    padding: 12px 10px;
-    box-shadow: var(--shadow-lg);
-    position: relative;
-  }
-  .phone-notch {
-    width: 70px;
-    height: 10px;
-    background: #0d0d1a;
-    border-radius: 6px;
-    margin: 0 auto 10px;
-  }
-  .phone-screen {
-    background: var(--canvas);
-    border-radius: 18px;
-    overflow: hidden;
-    min-height: 380px;
-  }
-  .screen-header {
-    padding: 16px 14px 12px;
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-  }
-  .screen-body { padding: 14px; }
-  .screen-label { font-size: .65rem; color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
-  .screen-title { font-family: var(--font); font-size: .95rem; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
-  .screen-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    font-size: .8rem;
-    color: var(--ink-soft);
-  }
-  .screen-card strong { display: block; color: var(--ink); font-size: .75rem; margin-bottom: 3px; }
-  .screen-btn {
-    display: block;
-    text-align: center;
-    background: var(--accent);
-    color: #fff;
-    border-radius: 8px;
-    padding: 9px 12px;
-    font-size: .8rem;
-    font-weight: 700;
-    margin-top: 12px;
-  }
-  .screen-btn.green { background: var(--green); }
-  .screen-btn.amber { background: var(--amber); }
-  .pill-row { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
-  .pill {
-    font-size: .7rem;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: var(--accent-s);
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .pill.green { background: var(--green-s); color: var(--green); }
-  .pill.amber { background: var(--amber-s); color: var(--amber); }
-  .phone-caption {
-    text-align: center;
-    font-size: .78rem;
-    color: var(--ink-mute);
-    margin-top: 12px;
-  }
-  .arrow-connector {
-    display: flex;
-    align-items: center;
-    color: var(--ink-mute);
-    font-size: 1.4rem;
-    padding-top: 40px;
-  }
-  .mockup-scroll-note {
-    text-align: center;
-    font-size: .78rem;
-    color: var(--ink-mute);
-    margin-top: 8px;
-  }
-
-  /* ---- principles ---- */
-  #principles { background: var(--canvas); }
-  .principles-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-    margin-top: 36px;
-  }
-  .principle-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r12);
-    padding: 24px;
-    border-top: 3px solid var(--accent);
-  }
-  .principle-card .icon { font-size: 1.4rem; margin-bottom: 10px; }
-  .principle-card h3 { font-family: var(--sans); font-weight: 700; font-size: .95rem; color: var(--ink); margin-bottom: 8px; }
-  .principle-card p { font-size: .875rem; }
-
-  /* ---- beta / signup ---- */
-  #beta { background: var(--surface); }
-  .beta-inner {
-    background: linear-gradient(135deg, var(--accent-s) 0%, #e8eaf6 100%);
-    border: 1px solid #c5cae9;
-    border-radius: var(--r24);
-    padding: 48px 40px;
-  }
-  @media (max-width: 600px) { .beta-inner { padding: 32px 24px; } }
-  .beta-inner h2 { color: var(--ink); margin-bottom: 12px; }
-  .beta-inner p { color: var(--ink-soft); max-width: 480px; }
-  .beta-phases {
-    display: flex;
-    gap: 16px;
-    margin: 32px 0;
-    flex-wrap: wrap;
-  }
-  .beta-phase {
-    flex: 1;
-    min-width: 180px;
-    background: var(--surface);
-    border-radius: var(--r12);
-    padding: 20px;
-    border: 1px solid var(--border);
-  }
-  .beta-phase .phase-label {
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 6px;
-  }
-  .beta-phase h3 { font-family: var(--sans); font-size: .95rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-  .beta-phase p { font-size: .82rem; }
-  .beta-cta-group { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-
-  /* ---- faq ---- */
-  #faq { background: var(--canvas); }
-  .faq-list { margin-top: 36px; display: flex; flex-direction: column; gap: 0; }
-  .faq-item {
-    border-bottom: 1px solid var(--border);
-    overflow: hidden;
-  }
-  .faq-item:first-child { border-top: 1px solid var(--border); }
-  .faq-q {
-    width: 100%;
-    background: none;
-    border: none;
-    text-align: left;
-    padding: 20px 0;
-    font-family: var(--sans);
-    font-size: .975rem;
-    font-weight: 600;
-    color: var(--ink);
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .faq-q .icon-toggle {
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--accent-s);
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: .75rem;
-    font-weight: 700;
-    transition: transform .2s;
-  }
-  .faq-item.open .icon-toggle { transform: rotate(45deg); }
-  .faq-a {
-    display: none;
-    padding: 0 0 20px;
-    font-size: .9rem;
-    color: var(--ink-soft);
-    max-width: 600px;
-    line-height: 1.7;
-  }
-  .faq-item.open .faq-a { display: block; }
-
-  /* ---- footer ---- */
-  footer {
-    background: var(--ink);
-    color: #a0a0c0;
-    padding: 48px 20px;
-    font-size: .82rem;
-    line-height: 1.7;
-  }
-  .footer-inner {
-    max-width: var(--max);
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .footer-logo {
-    font-family: var(--font);
-    font-size: 1.1rem;
-    color: #fff;
-    margin-bottom: 4px;
-  }
-  .footer-logo span { color: #9fa8da; }
-  .footer-disclaimer {
-    border-top: 1px solid #2a2a4a;
-    padding-top: 24px;
-    color: #7070a0;
-  }
-  .footer-disclaimer strong { color: #a0a0c0; }
-  footer a { color: #9fa8da; }
-
-  /* ---- responsive ---- */
-  @media (max-width: 480px) {
-    #hero { padding: 60px 0 48px; }
-    .cta-group { flex-direction: column; align-items: flex-start; }
-    .btn-primary, .btn-ghost { width: 100%; text-align: center; }
-    .beta-cta-group { flex-direction: column; }
-    .beta-cta-group .btn-primary, .beta-cta-group .btn-ghost { width: 100%; text-align: center; }
-  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .btn { transition:none; } }
 </style>
 </head>
 <body>
-
-<!-- NAV -->
-<nav>
-  <div class="nav-inner">
-    <a href="#hero" class="nav-logo">Active Recovery <span>Companion</span></a>
-    <a href="mailto:muse.jh.lin@gmail.com?subject=Active%20Recovery%20Companion%20Beta" class="nav-cta">Join Beta</a>
-  </div>
-</nav>
-
-<!-- HERO -->
-<section id="hero">
-  <div class="container">
-    <div class="label">Daily Active Recovery</div>
-    <h1>The daily practice that blockers can't replace.</h1>
-    <p class="lead">Active Recovery Companion helps you build real resilience—not just barriers—so you can show up for your values every day, not just survive each urge.</p>
-    <div class="cta-group">
-      <a href="mailto:muse.jh.lin@gmail.com?subject=Active%20Recovery%20Companion%20Beta" class="btn-primary">Request Beta Access</a>
-      <a href="#how-it-works" class="btn-ghost">See How It Works</a>
-    </div>
-    <p class="hero-note">Research-informed. Not a medical device. Not therapy. Not a streak counter.</p>
-  </div>
-</section>
-
-<!-- PROBLEM -->
-<section id="problem" class="section">
-  <div class="container">
-    <div class="label">The Gap</div>
-    <h2>Why blockers and streaks aren't enough.</h2>
-    <p>You've probably tried willpower, apps that count days, and DNS filters. They're not useless—but they address the surface, not the system underneath.</p>
-    <div class="problem-grid">
-      <div class="problem-card">
-        <div class="icon">🔒</div>
-        <h3>Blockers are reactive</h3>
-        <p>They intercept a request after the decision is already forming. They don't help you recognize the conditions that lead there in the first place.</p>
-      </div>
-      <div class="problem-card">
-        <div class="icon">🔢</div>
-        <h3>Streaks collapse identity</h3>
-        <p>One slip resets to zero. That binary framing often accelerates spiraling rather than creating genuine recovery momentum.</p>
-      </div>
-      <div class="problem-card">
-        <div class="icon">😶</div>
-        <h3>Shame shuts down learning</h3>
-        <p>When every setback is a moral failure, you stop honestly examining what happened. Hiding replaces honesty. Patterns stay invisible.</p>
-      </div>
-      <div class="problem-card">
-        <div class="icon">🚪</div>
-        <h3>There's no door in the moment</h3>
-        <p>At 11pm when the urge peaks, what do you actually reach for? Most tools don't exist in that window. You're on your own.</p>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><span class="mark"></span><span>Active Recovery Companion</span></a>
+      <div class="nav-links">
+        <a href="#difference">Difference</a>
+        <a href="#loop">Loop</a>
+        <a href="#beta" class="btn btn-primary">Join Beta</a>
       </div>
     </div>
-  </div>
-</section>
+  </nav>
 
-<!-- HOW IT WORKS -->
-<section id="how-it-works" class="section">
-  <div class="container">
-    <div class="label">The Product Loop</div>
-    <h2>Align. Anticipate. Interrupt. Review.</h2>
-    <p>Four interconnected practices that build on each other daily—not a one-time setup, but a rhythm you live.</p>
-
-    <div class="loop-steps">
-      <div class="loop-step">
-        <div class="step-num">1</div>
-        <div class="step-body">
-          <div class="step-tag">Morning · ~3 min</div>
-          <h3>Align</h3>
-          <p>Each morning, a short check-in helps you name your values, set an intention, and surface what today's risk landscape actually looks like. Not a contract. A compass.</p>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><span class="pulse"></span> Private beta · Not another blocker</div>
+          <h1>Quit <span class="gradient-text">before the urge</span> becomes a decision.</h1>
+          <p class="hero-copy">Blockers wait at the door. Streak apps count what happened yesterday. <strong>Active Recovery Companion</strong> helps you forecast tonight’s risk, rehearse the next move, and get a rescue flow when the moment gets loud.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="mailto:muse.jh.lin@gmail.com?subject=Active%20Recovery%20Companion%20Beta">Request Beta Access</a>
+            <a class="btn btn-secondary" href="#difference">Why this is different</a>
+          </div>
+          <div class="trust-strip">
+            <span>Research-informed, not clinically proven</span>
+            <span>Minimal sensitive data</span>
+            <span>Slips are data, not identity failure</span>
+          </div>
         </div>
-      </div>
-      <div class="loop-step">
-        <div class="step-num">2</div>
-        <div class="step-body">
-          <div class="step-tag">Ongoing · Contextual</div>
-          <h3>Anticipate</h3>
-          <p>Over time the companion learns your personal risk factors—time of day, emotional states, contexts—and helps you develop your own pattern vocabulary. You become the expert on you.</p>
-        </div>
-      </div>
-      <div class="loop-step">
-        <div class="step-num">3</div>
-        <div class="step-body">
-          <div class="step-tag">Critical Moment · On Demand</div>
-          <h3>Interrupt</h3>
-          <p>When an urge peaks, you reach for the Rescue flow. Not a motivational quote. A structured micro-intervention: name what's happening, redirect attention, choose a response. It meets you exactly where you are.</p>
-        </div>
-      </div>
-      <div class="loop-step">
-        <div class="step-num">4</div>
-        <div class="step-body">
-          <div class="step-tag">Evening · ~2 min</div>
-          <h3>Review</h3>
-          <p>A brief evening reflection—what happened, what you noticed, what you'd do differently. Slips are data. Wins are data. Both belong in the record.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MOCKUP -->
-<section id="mockup" class="section">
-  <div class="container">
-    <div class="center">
-      <div class="label">A Day in the Loop</div>
-      <h2>What it actually looks like.</h2>
-      <p>Four moments, one coherent thread.</p>
-    </div>
-  </div>
-
-  <div class="mockup-scroll-wrapper">
-    <div class="mockup-row" id="mockup-row">
-
-      <!-- Screen 1: Morning Align -->
-      <div style="display:flex;flex-direction:column;align-items:center;">
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div class="screen-header">Active Recovery · Morning</div>
-            <div class="screen-body">
-              <div class="screen-label">Align</div>
-              <div class="screen-title">Good morning. What matters most today?</div>
-              <div class="screen-card">
-                <strong>Today's intention</strong>
-                "I want to be present with my family tonight."
-              </div>
-              <div class="screen-card">
-                <strong>Risk check</strong>
-                Tired? Stressed? Any high-risk windows ahead?
-              </div>
-              <div class="pill-row">
-                <span class="pill">Work stress</span>
-                <span class="pill amber">Alone evening</span>
-              </div>
-              <div class="screen-btn">Set intention →</div>
+        <div class="hero-panel" aria-label="Risk forecast product concept">
+          <div class="radar">
+            <div class="radar-head">
+              <div><div class="tiny">Tonight’s recovery forecast</div><div class="risk">High risk <span>detected</span></div></div>
+              <div class="badge">Before 11pm</div>
+            </div>
+            <div class="orbit">
+              <div class="connector"></div>
+              <div class="node n1"><span class="dot"></span><b>Alone + tired</b><small>Known risk pattern</small></div>
+              <div class="node n2"><span class="dot" style="background:var(--cyan)"></span><b>Phone in room</b><small>Remove friction</small></div>
+              <div class="node n3"><span class="dot" style="background:var(--amber)"></span><b>If-then plan ready</b><small>No decision-making later</small></div>
+            </div>
+            <div class="plan-card">
+              <div class="tiny">Tonight’s plan</div>
+              <p><em>If</em> I’m in bed scrolling after 10:30, <em>then</em> I put the phone outside the room and start the 3‑minute rescue flow.</p>
             </div>
           </div>
         </div>
-        <p class="phone-caption">Morning Align</p>
       </div>
+    </section>
 
-      <div class="arrow-connector">›</div>
-
-      <!-- Screen 2: Evening Risk Check -->
-      <div style="display:flex;flex-direction:column;align-items:center;">
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div class="screen-header">Active Recovery · 9:30 PM</div>
-            <div class="screen-body">
-              <div class="screen-label">Evening Risk Check</div>
-              <div class="screen-title">You flagged "alone evening" this morning.</div>
-              <div class="screen-card">
-                <strong>How are you feeling right now?</strong>
-                Restless, bored, or on edge?
-              </div>
-              <div class="pill-row">
-                <span class="pill">Calm ✓</span>
-                <span class="pill amber">Restless</span>
-                <span class="pill">Tired</span>
-              </div>
-              <div class="screen-card">
-                <strong>Quick plan</strong>
-                If things escalate, I'll reach for the Rescue flow.
-              </div>
+    <section id="difference" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="eyebrow">First-glance differentiation</div><h2>Quittr gives you a recovery app. This gives you a risk system.</h2></div>
+          <p class="lead">The wedge is not “more features.” It is a loop that starts hours before the relapse-risk moment and treats every slip as information for the next plan.</p>
+        </div>
+        <div class="contrast">
+          <div class="contrast-col">
+            <h3>Most tools</h3>
+            <div class="list">
+              <div class="row"><span class="x">×</span><span><b>Block after the trigger appears</b><br/>Useful, but reactive and often bypassed.</span></div>
+              <div class="row"><span class="x">×</span><span><b>Count streaks</b><br/>A single slip can turn into identity collapse.</span></div>
+              <div class="row"><span class="x">×</span><span><b>Add community or AI</b><br/>More touchpoints, not necessarily better timing.</span></div>
+            </div>
+          </div>
+          <div class="contrast-col">
+            <h3>Active Recovery Companion</h3>
+            <div class="list">
+              <div class="row"><span class="check">✓</span><span><b>Forecast high-risk windows</b><br/>Alone, tired, stressed, phone in bedroom, late-night scrolling.</span></div>
+              <div class="row"><span class="check">✓</span><span><b>Prepare a next move before craving</b><br/>If-then plans reduce decision-making when control is lowest.</span></div>
+              <div class="row"><span class="check">✓</span><span><b>Review without shame</b><br/>Slips become pattern data, not proof you failed.</span></div>
             </div>
           </div>
         </div>
-        <p class="phone-caption">Evening Risk Check</p>
       </div>
+    </section>
 
-      <div class="arrow-connector">›</div>
+    <section id="loop" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="eyebrow">The recovery loop</div><h2>Before. During. After. One thread.</h2></div>
+          <p class="lead">The product is intentionally narrow: one daily alignment, one risk forecast, one rescue doorway, one no-shame review.</p>
+        </div>
+        <div class="loop">
+          <article class="loop-card"><span class="num">01 · ALIGN</span><strong>Reconnect with why.</strong><p>Start the day by choosing the reason that matters today and writing one simple if-then plan.</p></article>
+          <article class="loop-card"><span class="num">02 · ANTICIPATE</span><strong>Predict the risky hour.</strong><p>Check whether tonight has the ingredients that usually lead to a slip before the urge is active.</p></article>
+          <article class="loop-card"><span class="num">03 · INTERRUPT</span><strong>Open a rescue door fast.</strong><p>A low-cognitive-load flow: pause, name the state, ride the wave, change the environment.</p></article>
+          <article class="loop-card"><span class="num">04 · REVIEW</span><strong>Turn shame into signal.</strong><p>If a slip happens, capture the trigger pattern and update the next plan without “reset to zero” language.</p></article>
+        </div>
+      </div>
+    </section>
 
-      <!-- Screen 3: Rescue -->
-      <div style="display:flex;flex-direction:column;align-items:center;">
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div class="screen-header">Active Recovery · Rescue</div>
-            <div class="screen-body">
-              <div class="screen-label">Critical Moment</div>
-              <div class="screen-title">You reached for this. That's already something.</div>
-              <div class="screen-card">
-                <strong>Name it</strong>
-                "I'm feeling: restless + avoidant"
-              </div>
-              <div class="screen-card">
-                <strong>What's underneath?</strong>
-                Boredom? Stress escape? Loneliness?
-              </div>
-              <div class="screen-card">
-                <strong>One redirect</strong>
-                Step outside for 3 minutes. Come back here.
-              </div>
-              <div class="screen-btn amber">I'm back — what next?</div>
-            </div>
+    <section class="section">
+      <div class="wrap demo">
+        <div class="phone" aria-label="Mobile product mockup">
+          <div class="screen">
+            <div class="phone-top"><span>21‑Day Loop</span><span>Day 04</span></div>
+            <div class="mobile-card"><h4>Morning Align</h4><p>Why are you choosing this today?</p><div class="chips"><span class="chip">Integrity</span><span class="chip">Relationship</span><span class="chip">Future self</span></div></div>
+            <div class="mobile-card"><h4>Evening Risk Check</h4><p>Tonight has 4 risk factors. Prepare one guardrail.</p><div class="chips"><span class="chip">Alone</span><span class="chip">Tired</span><span class="chip">Phone nearby</span></div></div>
+            <div class="mobile-card dark"><h4>Rescue Flow</h4><p>Don’t decide. Just do the next 60 seconds.</p><a class="rescue-btn" href="#beta">Start 3‑min rescue</a></div>
           </div>
         </div>
-        <p class="phone-caption">Rescue Flow</p>
-      </div>
-
-      <div class="arrow-connector">›</div>
-
-      <!-- Screen 4: Review -->
-      <div style="display:flex;flex-direction:column;align-items:center;">
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div class="screen-header">Active Recovery · Review</div>
-            <div class="screen-body">
-              <div class="screen-label">Evening Review</div>
-              <div class="screen-title">How did today actually go?</div>
-              <div class="screen-card">
-                <strong>What happened</strong>
-                "Felt the pull around 10pm. Used the rescue flow."
-              </div>
-              <div class="screen-card">
-                <strong>What I noticed</strong>
-                "Boredom + stress combo is my main trigger."
-              </div>
-              <div class="screen-card">
-                <strong>Tomorrow's one thing</strong>
-                Plan something for Thursday night.
-              </div>
-              <div class="screen-btn green">Log review →</div>
-            </div>
-          </div>
+        <div class="demo-copy">
+          <div class="eyebrow">Product feel</div>
+          <h2>A private operating system for the moments you usually face alone.</h2>
+          <div class="demo-point"><h3>Not a dashboard full of guilt.</h3><p>The first screen is action: what is risky tonight and what is the next move?</p></div>
+          <div class="demo-point"><h3>Not a surveillance product.</h3><p>Accountability is user-controlled. Partner messages can be copied or skipped; no forced monitoring.</p></div>
+          <div class="demo-point"><h3>Not a medical promise.</h3><p>It uses behavior-change principles conservatively and avoids clinical claims.</p></div>
         </div>
-        <p class="phone-caption">Evening Review</p>
       </div>
+    </section>
 
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="eyebrow">Trust rules</div><h2>Built for a sensitive category.</h2></div>
+          <p class="lead">Privacy, no-shame language, and claim discipline are product features—not footnotes.</p>
+        </div>
+        <div class="principles">
+          <div class="principle"><b>Crisis support is never paywalled</b><p>The emergency doorway stays available. Monetization must not block the critical moment.</p></div>
+          <div class="principle"><b>Minimal sensitive data</b><p>Track patterns, not explicit details. Avoid collecting content that would make trust impossible.</p></div>
+          <div class="principle"><b>Research-informed</b><p>Cue-reactivity, implementation intentions, self-monitoring, urge surfing, and relapse prevention inform the design.</p></div>
+          <div class="principle"><b>No reset-to-zero identity collapse</b><p>The product avoids framing slips as proof of failure.</p></div>
+          <div class="principle"><b>Faith-sensitive optionality</b><p>Faith-motivated users can be supported without guilt-driven copy.</p></div>
+          <div class="principle"><b>User-controlled accountability</b><p>Ask for help without building a surveillance dashboard.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="beta" class="section">
+      <div class="wrap beta">
+        <div>
+          <div class="eyebrow">Private beta</div>
+          <h2>We’re testing the loop before building the app.</h2>
+          <p class="lead" style="margin-top:18px">The first beta is intentionally human: Telegram concierge reminders, manual rescue scripts, and interviews. If the loop helps real people, the mobile web prototype follows.</p>
+          <div class="hero-actions"><a class="btn btn-primary" href="mailto:muse.jh.lin@gmail.com?subject=Active%20Recovery%20Companion%20Beta">Request Beta Access</a><a class="btn btn-secondary" href="#faq">Read FAQ</a></div>
+        </div>
+        <div>
+          <div class="phase"><b>Phase 1 · Concierge</b><p style="color:var(--muted);margin-top:6px">Morning alignment + evening risk checks via Telegram. Human feedback first.</p></div>
+          <div class="phase"><b>Phase 2 · Mobile web</b><p style="color:var(--muted);margin-top:6px">Onboarding, daily loop, rescue flow, slip review, and privacy-first analytics.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">FAQ</div><h2>Clear answers, no hype.</h2></div></div>
+        <div class="faq">
+          <details><summary>Is this therapy?</summary><p>No. It is not therapy, medical treatment, or a replacement for qualified professional help. It is a behavior-support tool for planning, reflection, and critical-moment support.</p></details>
+          <details><summary>Is this a blocker?</summary><p>No. Blockers may be useful later, but the v0 wedge is active recovery: align, anticipate, interrupt, and review.</p></details>
+          <details><summary>What data do you store?</summary><p>The beta aims to minimize sensitive data. The product should store patterns such as risk factors and completion events—not explicit content details.</p></details>
+          <details><summary>Is it faith-based?</summary><p>Not by default. Faith-sensitive language may be optional for people who want it, but the core product is not guilt-driven or religiously prescriptive.</p></details>
+          <details><summary>What happens if I slip?</summary><p>The product does not shame you or reset your identity to zero. A slip becomes a trigger review: what happened, what helped, what failed, and what plan changes next.</p></details>
+          <details><summary>Is this proven to work?</summary><p>No. It is research-informed, not clinically proven. The beta exists to test whether this active loop is useful before making bigger claims.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div><b style="color:var(--text)">Active Recovery Companion</b><p style="margin-top:8px">This tool is not a medical device, clinical treatment, or licensed therapeutic service. If you are in crisis or may harm yourself, contact local emergency services or a qualified crisis line immediately.</p></div>
+      <a href="mailto:muse.jh.lin@gmail.com?subject=Active%20Recovery%20Companion%20Beta">muse.jh.lin@gmail.com</a>
     </div>
-  </div>
-  <p class="mockup-scroll-note">← Scroll to see full loop →</p>
-</section>
-
-<!-- PRINCIPLES -->
-<section id="principles" class="section">
-  <div class="container">
-    <div class="label">Foundation</div>
-    <h2>Privacy, safety, and no-shame principles.</h2>
-    <p>These aren't features. They're the baseline. Non-negotiable from day one.</p>
-    <div class="principles-grid">
-      <div class="principle-card">
-        <div class="icon">🔐</div>
-        <h3>Minimal sensitive data</h3>
-        <p>We collect only what you explicitly provide. Your reflections and patterns stay yours. We don't sell, share, or monetize personal recovery data.</p>
-      </div>
-      <div class="principle-card">
-        <div class="icon">🛟</div>
-        <h3>Crisis support is never paywalled</h3>
-        <p>If you're in genuine distress, you'll always be pointed to real support resources—SAMHSA, crisis lines, therapy directories—regardless of whether you're a paid user.</p>
-      </div>
-      <div class="principle-card">
-        <div class="icon">🔬</div>
-        <h3>Research-informed, not medically proven</h3>
-        <p>The approach draws on behavior science and recovery research. This is not a medical device, clinical treatment, or substitute for therapy. We say so clearly and mean it.</p>
-      </div>
-      <div class="principle-card">
-        <div class="icon">📊</div>
-        <h3>Slips are data, not identity</h3>
-        <p>A slip doesn't reset your worth or your progress. The companion treats every event—struggle or success—as information for understanding your patterns better.</p>
-      </div>
-      <div class="principle-card">
-        <div class="icon">👤</div>
-        <h3>User-controlled accountability</h3>
-        <p>You choose whether to share anything, and with whom. Accountability is a tool you wield, not a surveillance mechanism imposed on you.</p>
-      </div>
-      <div class="principle-card">
-        <div class="icon">⛪</div>
-        <h3>Faiths and frameworks welcome</h3>
-        <p>Whether you're motivated by faith, values, science, family, or self-respect—the companion works with your frame, not against it.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- BETA -->
-<section id="beta" class="section-sm">
-  <div class="container">
-    <div class="beta-inner">
-      <div class="label">Early Access</div>
-      <h2>Be part of what it becomes.</h2>
-      <p>We're building this the right way: with real people, real feedback, and no pressure to grow faster than the quality supports.</p>
-      <div class="beta-phases">
-        <div class="beta-phase">
-          <div class="phase-label">Phase 1 — Now Open</div>
-          <h3>Telegram Concierge</h3>
-          <p>Early users work directly with the founder via Telegram. Human-guided loop, no automation. We learn what actually helps before we build at scale.</p>
-        </div>
-        <div class="beta-phase">
-          <div class="phase-label">Phase 2 — Coming Soon</div>
-          <h3>Mobile Web Prototype</h3>
-          <p>A lightweight progressive web app. Works on any phone browser. No app store. No account required to explore. Designed for frictionless access when it matters most.</p>
-        </div>
-      </div>
-      <div class="beta-cta-group">
-        <a href="mailto:muse.jh.lin@gmail.com?subject=Active%20Recovery%20Companion%20Beta" class="btn-primary">Request Beta Access</a>
-        <a href="#faq" class="btn-ghost">Read the FAQ first</a>
-      </div>
-      <p style="margin-top:16px;font-size:.8rem;color:var(--ink-mute);">No spam. No sales pressure. We'll reply personally.</p>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq" class="section">
-  <div class="container">
-    <div class="label">FAQ</div>
-    <h2>Honest answers.</h2>
-    <div class="faq-list">
-
-      <div class="faq-item">
-        <button class="faq-q" aria-expanded="false">
-          Is this therapy?
-          <span class="icon-toggle">+</span>
-        </button>
-        <div class="faq-a">
-          No. Active Recovery Companion is not therapy, does not provide clinical treatment, and is not a substitute for working with a licensed mental health professional. If you're dealing with significant distress, trauma, or co-occurring mental health needs, we actively encourage therapy. The companion is a daily practice tool—like a structured journal with a purpose—not a clinical intervention.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-q" aria-expanded="false">
-          Is this just another blocker?
-          <span class="icon-toggle">+</span>
-        </button>
-        <div class="faq-a">
-          No. We don't block DNS requests, filter content, or sit between you and the internet. Blockers are a valid tool and we're not against them—but we solve a different problem. Active Recovery Companion builds internal capacity: awareness, pattern recognition, and real-moment choice-making. If you want, use both. They don't conflict.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-q" aria-expanded="false">
-          What data do you collect and where does it go?
-          <span class="icon-toggle">+</span>
-        </button>
-        <div class="faq-a">
-          During the Telegram beta phase: your conversations stay in Telegram (subject to Telegram's privacy policy), and any notes we take on your behalf are shared back with you. We don't build shadow profiles or sell data. When the mobile web prototype launches, we'll publish a plain-language privacy policy before any account creation is required. Minimal collection is a design principle, not an afterthought.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-q" aria-expanded="false">
-          What if I'm motivated by faith or religious values?
-          <span class="icon-toggle">+</span>
-        </button>
-        <div class="faq-a">
-          The companion is framework-agnostic. If your values are rooted in faith, the morning Align practice can absolutely center around that. The approach doesn't require or exclude any belief system. Several people in our early cohort are explicitly faith-motivated, and the loop works for them the same way it works for people motivated by secular values or family commitment.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-q" aria-expanded="false">
-          What if I slip?
-          <span class="icon-toggle">+</span>
-        </button>
-        <div class="faq-a">
-          A slip doesn't end your streak in the companion—because we don't run a streak. A slip is data: what were the conditions? What was the emotional state? What happened in the hours before? That understanding is far more useful than a guilt counter. The Review practice exists specifically for this—so slips become information that makes you better at anticipating next time. You're allowed to be honest here.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-q" aria-expanded="false">
-          What if I'm in crisis or having thoughts of self-harm?
-          <span class="icon-toggle">+</span>
-        </button>
-        <div class="faq-a">
-          Please reach out to real support immediately. In the US: <strong>988 Suicide &amp; Crisis Lifeline</strong> (call or text 988). International: <a href="https://www.befrienders.org" target="_blank" rel="noopener">befrienders.org</a>. For substance-related crises: <strong>SAMHSA Helpline</strong> at 1-800-662-4357. These resources are always free. We will never gate crisis information behind a subscription.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-q" aria-expanded="false">
-          Is this proven to work?
-          <span class="icon-toggle">+</span>
-        </button>
-        <div class="faq-a">
-          The approach draws on research into habit formation, urge surfing, and behavior change—but Active Recovery Companion as a specific product has not been through clinical trials. We won't claim it has. What we can say: the practices we're incorporating are grounded in recognized behavioral science, and we're building carefully with real user feedback before making any efficacy claims. We'd rather be honest about what we know and don't know than overstate results.
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-inner">
-    <div>
-      <div class="footer-logo">Active Recovery <span>Companion</span></div>
-      <p>A daily practice tool for people working to quit or reduce problematic pornography use.</p>
-    </div>
-    <div>
-      <strong style="color:#c5cae9;font-size:.85rem;">Contact</strong><br>
-      <a href="mailto:muse.jh.lin@gmail.com">muse.jh.lin@gmail.com</a>
-    </div>
-    <div class="footer-disclaimer">
-      <strong>Important disclaimer.</strong> Active Recovery Companion is a personal development tool, not a medical device, clinical treatment, or licensed therapeutic service. It is <strong>research-informed</strong> but not clinically proven. It does not diagnose, treat, cure, or prevent any condition. It is not a substitute for professional mental health care, addiction counseling, or medical treatment. If you are experiencing significant distress or believe you have a mental health or addiction condition requiring clinical support, please consult a qualified professional. Crisis support resources are always provided free of charge and without a subscription requirement. By using this product, you acknowledge that you are using a personal wellness tool and not a medical service.
-    </div>
-  </div>
-</footer>
-
-<script>
-  // FAQ accordion
-  document.querySelectorAll('.faq-q').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = btn.closest('.faq-item');
-      const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.faq-item.open').forEach(i => {
-        i.classList.remove('open');
-        i.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
-      });
-      if (!isOpen) {
-        item.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-
-  // Center the mockup row on desktop
-  (function() {
-    const wrapper = document.querySelector('.mockup-scroll-wrapper');
-    const row = document.getElementById('mockup-row');
-    if (!wrapper || !row) return;
-    function centerIfSmaller() {
-      if (row.scrollWidth <= wrapper.clientWidth) {
-        row.style.margin = '0 auto';
-        row.style.width = 'max-content';
-      } else {
-        row.style.margin = '';
-      }
-    }
-    centerIfSmaller();
-    window.addEventListener('resize', centerIfSmaller);
-  })();
-</script>
-
+  </footer>
 </body>
 </html>
